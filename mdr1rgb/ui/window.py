@@ -45,7 +45,8 @@ class MainWindow:
         theme.init(self.root)
         self.root.protocol("WM_DELETE_WINDOW", self.hide)
         self.tray = TrayIcon("%s · %s" % (APP_NAME, effects.EFFECTS[self.selected].name),
-                             ICON if os.path.exists(ICON) else None, self._tray_menu, self.ui_queue.put, CMD_SHOW)
+                             ICON if os.path.exists(ICON) else None, self._tray_menu, self.ui_queue.put, CMD_SHOW,
+                             on_end_session=self._end_session)
         self.tray.start()
         system.start_show_listener(lambda: self.ui_queue.put(CMD_SHOW))
         self.build()
@@ -290,6 +291,13 @@ class MainWindow:
                      width=PANEL_W).pack(anchor="w")
 
         w.Divider(panel, t).pack(fill="x", pady=px(10))
+        w.label(panel, t, "Luz al cerrar la app o apagar Windows", size=10).pack(anchor="w")
+        w.label(panel, t, "Estático y Respiración los sigue mostrando la caja; los efectos animados necesitan la app",
+                size=8, color="muted").pack(anchor="w", pady=(0, px(4)))
+        w.Segmented(panel, t, [("static", "Colores de Estático"), ("off", "Apagada")], s["exit_light"],
+                    lambda v: self.update(exit_light=v), width=PANEL_W).pack(anchor="w")
+
+        w.Divider(panel, t).pack(fill="x", pady=px(10))
         w.label(panel, t, "Tema", size=10).pack(anchor="w", pady=(0, px(4)))
         w.Segmented(panel, t, [("system", "Sistema"), ("dark", "Oscuro"), ("light", "Claro")], s["theme"],
                     lambda v: self.update(theme=v), width=PANEL_W).pack(anchor="w")
@@ -316,6 +324,12 @@ class MainWindow:
         self.engine.join(timeout=3)
         self.tray.stop()
         self.root.destroy()
+
+    def _end_session(self):
+        """Windows is shutting down or signing out (tray thread): save and leave the box with its exit light."""
+        config.save(self.snapshot())
+        self.engine.stop_event.set()
+        self.engine.join(timeout=3)
 
     def _tray_menu(self):
         current = self.snapshot()["mode"]

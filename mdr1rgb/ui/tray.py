@@ -16,6 +16,7 @@ WNDPROC = ctypes.WINFUNCTYPE(LRESULT, wintypes.HWND, wintypes.UINT, wintypes.WPA
 
 WM_DESTROY, WM_CLOSE, WM_COMMAND, WM_NULL = 0x0002, 0x0010, 0x0111, 0x0000
 WM_LBUTTONUP, WM_LBUTTONDBLCLK, WM_RBUTTONUP = 0x0202, 0x0203, 0x0205
+WM_QUERYENDSESSION, WM_ENDSESSION = 0x0011, 0x0016
 WM_APP = 0x8000
 WM_TRAY = WM_APP + 1
 NIM_ADD, NIM_MODIFY, NIM_DELETE = 0, 1, 2
@@ -85,10 +86,12 @@ kernel32.GetModuleHandleW.argtypes = [wintypes.LPCWSTR]
 
 class TrayIcon:
     """menu_items(): list of (command_id, text, checked) or None for a separator; rebuilt on every right click.
-    Left click triggers on_command(default_command)."""
+    Left click triggers on_command(default_command). on_end_session() runs (in the tray thread) when Windows
+    shuts down or the user signs out; the process is killed as soon as it returns."""
 
-    def __init__(self, tooltip, icon_path, menu_items, on_command, default_command):
+    def __init__(self, tooltip, icon_path, menu_items, on_command, default_command, on_end_session=None):
         self.tooltip, self.icon_path = tooltip, icon_path
+        self.on_end_session = on_end_session
         self.menu_items, self.on_command, self.default_command = menu_items, on_command, default_command
         self.hwnd = None
         self._ready = threading.Event()
@@ -153,6 +156,12 @@ class TrayIcon:
             return 0
         if msg == self._taskbar_created:  # Explorer restarted: put the icon back
             self._add_icon()
+            return 0
+        if msg == WM_QUERYENDSESSION:
+            return 1
+        if msg == WM_ENDSESSION:
+            if wparam and self.on_end_session:
+                self.on_end_session()
             return 0
         if msg == WM_CLOSE:
             user32.DestroyWindow(hwnd)

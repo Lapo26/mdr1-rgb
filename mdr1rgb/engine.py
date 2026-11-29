@@ -161,18 +161,29 @@ class Engine(threading.Thread):
         self.disconnect()
 
     def _hand_back_light(self):
-        """On exit, leave the box in its own static mode so no animation stays frozen."""
+        """On exit, leave the box running one of its own effects, so no animation stays frozen:
+        hardware effects keep going; animated ones are replaced by the Static colors, or the light goes off."""
         if not self.box:
             return
         s = self.snapshot()
-        eff = effects.EFFECTS[s["mode"]]
-        if eff.kind == "anim":
-            p = s["effects"][s["mode"]]
-            color = effects.hex_rgb(p.get("color", "#ffffff"))
-            try:
-                self.send(self.box.hw_effect, mdr1.MODE_STATIC, self._frame([color] * effects.N, p["brightness"]))
-            except OSError:
-                pass
+        eff, p = effects.EFFECTS[s["mode"]], s["effects"][s["mode"]]
+        if eff.kind != "hw":
+            if s["exit_light"] == "off":
+                eff, p = effects.EFFECTS["off"], s["effects"]["off"]
+            else:
+                eff, p = effects.EFFECTS["static"], s["effects"]["static"]
+        elif not self.direct and self.hw_sig == (s["mode"], tuple(sorted(p.items()))):
+            return  # already showing it (unless the disk-full alert was blinking)
+        try:
+            self._send_hw(eff, p)
+        except OSError:
+            pass
+
+    def _send_hw(self, eff, p):
+        box_mode, colors, speed = eff.hw(p)
+        if not isinstance(colors, list):
+            colors = [colors] * effects.N
+        self.send(self.box.hw_effect, box_mode, self._frame(colors, p["brightness"]), speed)
 
     @staticmethod
     def _frame(colors, brightness):
@@ -225,10 +236,7 @@ class Engine(threading.Thread):
         if eff.kind == "hw":
             sig = (mode, tuple(sorted(p.items())))
             if sig != self.hw_sig:
-                box_mode, colors, speed = eff.hw(p)
-                if not isinstance(colors, list):
-                    colors = [colors] * effects.N
-                self.send(self.box.hw_effect, box_mode, self._frame(colors, p["brightness"]), speed)
+                self._send_hw(eff, p)
                 self.hw_sig, self.direct, self.last_frame = sig, False, None
             self.status = eff.name
             # the box runs it by itself: just watch for setting changes (faster while a meter is shown)

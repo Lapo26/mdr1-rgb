@@ -32,6 +32,7 @@ GENERAL = {
     "alert_enabled": (False, lambda v: isinstance(v, bool)),
     "alert_pct": (90, _int_in(50, 99)),
     "alert_color": ("#ff0000", lambda v: isinstance(v, str) and bool(HEX_COLOR.match(v))),
+    "exit_light": ("static", lambda v: v in ("static", "off")),   # what the box shows once the app closes
 }
 
 log = logging.getLogger("mdr1rgb")
