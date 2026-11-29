@@ -67,41 +67,38 @@ Ejemplo capturado (efecto 7 con 7 colores distintos):
 
 ## Efectos propios de la caja (modo en `0x8021`)
 
-Probados uno por uno en la caja (`tools/dev/mode_walk.py`):
+Probados en la caja y filmados a la velocidad 2 (`tools/dev/mode_walk.py` y `tools/dev/mode_film.py`):
 
-| Modo | Efecto |
-|---|---|
-| 0 | apagado |
-| 1 | estático |
-| 2 | respiración |
-| 3 | destello |
-| 4 | ciclo de colores (todos juntos) |
-| 5 | arcoíris en movimiento |
-| 6 | ciclo de colores con respiración |
-| 7 | barrido con estela (un solo color) |
-| 8 | estela de colores |
-| 9 | persecución (un solo color) |
-| 10 | persecución de colores |
-| 11 | onda de colores |
-| 12 | arcoíris pulsante |
-| 13 | parpadeo al azar |
-| 14 | no mostró nada útil |
-| 15–17 | fijo (como estático) |
-| 18 | todos los LEDs cambian de color lentamente, a la vez |
-| 19 | carrusel: los LEDs se prenden y apagan en ronda (un solo color) |
-| 20 | otro arcoíris en movimiento |
-| 21 | color sólido que va cambiando |
-| 22 | el color avanza de los costados al centro (un solo color) |
-| 23 | un LED prendido y cambios de color en los demás |
-| 24–31 | dos LEDs fijos, naranja y azul: probablemente números que la caja no tiene |
+| Modo | Lo que se ve | Color |
+|---|---|---|
+| 0 | apagado | — |
+| 1 | fijo | el enviado |
+| 2 | respiración (~4 s) | el enviado |
+| 3 | destello lento (~1 s prendido, ~1,3 s apagado) | el enviado |
+| 4 | toda la barra pasa por todos los colores (~12 s por vuelta), leve degradé | propio |
+| 5 | degradé de un tercio del arcoíris que va cambiando (~5 s por vuelta) | propio |
+| 6 | respiración que cambia un poco de color en cada ciclo | propio |
+| 7 | una luz cruza la barra, la deja prendida y se desvanece (~2,6 s) | el enviado |
+| 8 | como el 7, cambiando de color en cada ciclo | propio |
+| 9 | barra prendida con un brillo que la recorre (~1,5 s por vuelta) | el enviado |
+| 10 | como el 9, cambiando de color de a poco | propio |
+| 11 | cambio de color muy lento (~30 s por vuelta), leve degradé | propio |
+| 12 | degradé de dos colores que cambia cada ~2,3 s | propio |
+| 13 | un color fijo (en 6 s no cambió; probablemente cambia al azar cada tanto) | propio |
+| 14 | brillo que fluctúa como un vúmetro | el enviado |
+| 15, 17 | fijo | el enviado |
+| 16 | degradé de arcoíris fijo | propio |
+| 18 | colores claros que cambian cada ~1,5 s | propio |
+| 19 | barra prendida con brillos que saltan de LED en LED | el enviado |
+| 20 | pasa rápido por todos los colores, en tonos claros (~3,3 s por vuelta) | propio |
+| 21 | un color fijo que cambia cada ~4 s | propio |
+| 22 | ondas de brillo de los costados al centro (~1 s) | el enviado |
+| 23 | arcoíris que corre rápido, con pulsos de brillo | propio |
+| 24–31 | nada visible en el video (dos LEDs fijos naranja y azul a simple vista): probablemente no existen | — |
 
-Del 15 en adelante no aparecen en ninguna documentación; se encontraron probando (`mode_walk.py --hidden`).
-
-Usan los colores enviados los modos 1, 2, 3, 7 y 9; el resto usa colores propios. Los modos 7 y 9 usan un solo
-color: con un color distinto por LED (y la primera posición, la del LED que no enciende, en negro) no muestran nada,
-por eso la app copia el primer color también en esa posición.
-
-Velocidad en `0x8022`: 0 (rápida) … 4 (lenta).
+Velocidad en `0x8022`: 0 (rápida) … 4 (lenta). Los modos que usan el color enviado lo toman como un solo color: con
+un color distinto por LED (y la primera posición, la del LED que no enciende, en negro) los modos 7 y 9 no muestran
+nada, por eso la app copia el primer color también en esa posición.
 
 ## Memoria de la caja
 

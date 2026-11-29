@@ -19,12 +19,12 @@ velocímetro o reacción a la música.
 | | Persecución | | |
 | | Persecución de colores | | |
 | | Onda de colores | | |
-| | Arcoíris pulsante | | |
-| | Parpadeo al azar | | |
+| | Degradés que cambian | | |
+| | Color al azar | | |
 | | Carrusel | | |
 | | Desde los costados | | |
 | | Arcoíris alternativo | | |
-| | Cambios de color | | |
+| | Arcoíris veloz | | |
 
 Los básicos y los «de la caja» los ejecuta la propia caja: siguen funcionando sin la app y se guardan en ella.
 

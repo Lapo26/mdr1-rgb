@@ -23,6 +23,11 @@ def scale(c, k):
     return tuple(max(0, min(255, round(v * k))) for v in c)
 
 
+def mix(a, b, k):
+    """Blend color a towards b by k (0..1)."""
+    return tuple(round(x + (y - x) * k) for x, y in zip(a, b))
+
+
 def mix_max(a, b):
     return tuple(max(x, y) for x, y in zip(a, b))
 
@@ -94,6 +99,27 @@ def pulse(t, period):
 def box_speed(p):
     """App speed 1 (slow) .. 10 (fast) -> the box's own speed 0 (fastest) .. 4 (slowest)."""
     return max(0, min(4, round((10 - p["speed"]) * 4 / 9)))
+
+
+def box_sweep(t, p, color):
+    """A light crosses the bar leaving it lit, then everything fades out (modes 7 and 8)."""
+    period = 1.8 + box_speed(p) * 0.4                # ~2.6 s per sweep
+    u = (t % period) / period
+    if u < 0.3:                                      # the head crosses, brighter and a bit whiter
+        head = u / 0.3 * (N - 1)
+        return [mix(color, (255, 255, 255), 0.4) if abs(i - head) < 0.6 else scale(color, 0.85) if i < head
+                else (0, 0, 0) for i in range(N)]
+    if u < 0.6:
+        return [scale(color, 0.85 * (0.6 - u) / 0.3)] * N
+    return [(0, 0, 0)] * N
+
+
+def box_shine(t, p, color):
+    """The whole bar lit with a brighter, whiter spot running along it (modes 9 and 10)."""
+    lap = 1.0 + box_speed(p) * 0.25                  # ~1.5 s per lap
+    pos = (t % lap) / lap * (N + 1) - 1
+    return [mix(color, (255, 255, 255), 0.5 * max(0.0, 1 - abs(i - pos))) if abs(i - pos) < 1 else scale(color, 0.8)
+            for i in range(N)]
 
 
 RAINBOW6 = [(255, 0, 0), (255, 140, 0), (255, 255, 0), (0, 255, 0), (0, 120, 255), (180, 0, 255)]

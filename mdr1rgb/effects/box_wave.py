@@ -1,20 +1,17 @@
 """Onda de colores. One of the box's own effects: it keeps running, and can be saved in the box, without the app."""
-import math
-
-from .base import HardwareEffect, N, RAINBOW6, SPEED, box_speed, hsv, scale
+from .base import HardwareEffect, N, RAINBOW6, SPEED, box_speed, hsv
 
 
 class BoxWave(HardwareEffect):
-    key, name, description = "box_wave", "Onda de colores", "Una onda de colores que avanza"
+    key, name, description = "box_wave", "Onda de colores", "Cambia de color muy despacio, con un leve degradé"
     category, order = "De la caja", 70
     params = {"speed": 5}
     controls = [SPEED]
     MODE = 11
 
-    def hw(self, p):  # the box picks its own colors in this effect
-        return self.MODE, list(RAINBOW6), box_speed(p)
+    def hw(self, p):
+        return self.MODE, list(RAINBOW6), box_speed(p)  # the box uses its own colors here
 
-    def preview(self, t, p, used):  # approximation of what the box shows
-        period = 2 + box_speed(p)
-        return [scale(hsv(t / period / 2 + i * 0.08), 0.55 + 0.45 * math.sin(2 * math.pi * (t / period - i / N)))
-                for i in range(N)]
+    def preview(self, t, p, used):  # based on a video of the box at the default speed
+        period = 15 + box_speed(p) * 7.5             # very slow: ~30 s per turn
+        return [hsv(t / period - i * 0.015) for i in range(N)]

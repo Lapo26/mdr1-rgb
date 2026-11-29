@@ -1,9 +1,9 @@
-"""Flashing in one color. One of the box's own effects: it keeps running, and can be saved in the box, without the app."""
-from .base import BRIGHTNESS, N, SPEED, HardwareEffect, box_speed, hex_rgb
+"""Destello. One of the box's own effects: it keeps running, and can be saved in the box, without the app."""
+from .base import BRIGHTNESS, HardwareEffect, N, SPEED, box_speed, hex_rgb
 
 
 class BoxFlash(HardwareEffect):
-    key, name, description = "box_flash", "Destello", "Parpadea en el color elegido"
+    key, name, description = "box_flash", "Destello", "Parpadea lento en el color elegido"
     category, order = "De la caja", 10
     params = {"color": "#ffffff", "speed": 5}
     controls = [("color", "color", "Color"), BRIGHTNESS, SPEED]
@@ -12,7 +12,6 @@ class BoxFlash(HardwareEffect):
     def hw(self, p):
         return self.MODE, hex_rgb(p["color"]), box_speed(p)
 
-    def preview(self, t, p, used):  # approximation of what the box shows
-        period = 0.4 + box_speed(p) * 0.25
-        on = (t % period) < period / 2
-        return [hex_rgb(p["color"]) if on else (0, 0, 0)] * N
+    def preview(self, t, p, used):  # based on a video of the box at the default speed
+        period = 1.4 + box_speed(p) * 0.45          # ~2.3 s at the default speed: ~1 s on, ~1.3 s off
+        return [hex_rgb(p["color"]) if (t % period) < period * 0.45 else (0, 0, 0)] * N
