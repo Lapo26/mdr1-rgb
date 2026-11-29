@@ -78,12 +78,18 @@ Probados uno por uno en la caja (`tools/dev/mode_walk.py`):
 | 4 | ciclo de colores (todos juntos) |
 | 5 | arcoíris en movimiento |
 | 6 | ciclo de colores con respiración |
+| 7 | barrido con estela (un solo color) |
 | 8 | estela de colores |
+| 9 | persecución (un solo color) |
 | 10 | persecución de colores |
 | 11 | onda de colores |
 | 12 | arcoíris pulsante |
 | 13 | parpadeo al azar |
-| 7, 9, 14 | no mostraron nada útil |
+| 14 | no mostró nada útil |
+
+Usan los colores enviados los modos 1, 2, 3, 7 y 9; el resto usa colores propios. Los modos 7 y 9 usan un solo
+color: con un color distinto por LED (y la primera posición, la del LED que no enciende, en negro) no muestran nada,
+por eso la app copia el primer color también en esa posición.
 
 Velocidad en `0x8022`: 0 (rápida) … 4 (lenta).
 

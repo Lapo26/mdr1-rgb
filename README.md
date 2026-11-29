@@ -14,7 +14,9 @@ velocímetro o reacción a la música.
 | Estático (un color o uno por LED) | Ciclo de colores | KITT | Velocímetro |
 | Respiración | Arcoíris de la caja | Fuego | Música (sonido de la PC) |
 | | Ciclo que respira | Estrellas | Canister de gritos (medidor de decibeles del micrófono, disco o automático) |
-| | Estela de colores | Patrullero | |
+| | Barrido con estela | Patrullero | |
+| | Estela de colores | | |
+| | Persecución | | |
 | | Persecución de colores | | |
 | | Onda de colores | | |
 | | Arcoíris pulsante | | |
@@ -22,8 +24,9 @@ velocímetro o reacción a la música.
 
 Los básicos y los «de la caja» los ejecuta la propia caja: siguen funcionando sin la app y se guardan en ella.
 
-Al cerrar la app, la caja se queda con una imagen fija del efecto (en Lectura / Escritura, el nivel de llenado) y la
-guarda en su memoria, así la recuerda aunque la desconectes.
+Al cerrar la app, la caja sigue con algo parecido al efecto (KITT, Arcoíris y Patrullero tienen su versión de la caja;
+el resto queda como imagen fija, y en Lectura / Escritura muestra el nivel de llenado) y lo guarda en su memoria, así
+lo recuerda aunque la desconectes.
 
 Además: alerta de disco lleno con porcentaje configurable, tema oscuro/claro, icono en la bandeja del sistema,
 inicio con Windows y una sola instancia.

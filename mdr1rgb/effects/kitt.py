@@ -1,6 +1,6 @@
 import math
 
-from .base import BRIGHTNESS, N, SPEED, AnimatedEffect, comet, hex_rgb, scale
+from .base import BRIGHTNESS, N, SPEED, AnimatedEffect, box_speed, comet, hex_rgb, scale
 
 
 class Kitt(AnimatedEffect):
@@ -23,3 +23,6 @@ class Kitt(AnimatedEffect):
         direction = 1 if u < 0.5 else -1
         base = hex_rgb(p["color"])
         return [scale(base, k) for k in comet(pos, direction, tail=3.2, core=0.6)], 1 / 30
+
+    def box_version(self, p):  # the box's own sweep with a trail
+        return 7, [hex_rgb(p["color"])] * N, box_speed(p)

@@ -1,4 +1,4 @@
-from .base import BRIGHTNESS, N, SPEED, AnimatedEffect, hsv
+from .base import BRIGHTNESS, N, RAINBOW6, SPEED, AnimatedEffect, box_speed, hsv
 
 
 class Rainbow(AnimatedEffect):
@@ -12,3 +12,6 @@ class Rainbow(AnimatedEffect):
         width = p["spread"] / 10                  # fraction of the wheel across the bar
         base = ctx.now / period
         return [hsv(base + width * i / N) for i in range(N)], 1 / 30
+
+    def box_version(self, p):  # the box's own moving rainbow
+        return 5, list(RAINBOW6), box_speed(p)

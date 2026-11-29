@@ -1,4 +1,4 @@
-from .base import BRIGHTNESS, N, SPEED, AnimatedEffect, hex_rgb
+from .base import BRIGHTNESS, N, SPEED, AnimatedEffect, box_speed, hex_rgb
 
 
 class Police(AnimatedEffect):
@@ -20,3 +20,7 @@ class Police(AnimatedEffect):
             for i in side:
                 out[i] = color
         return out, 1 / 30
+
+    def box_version(self, p):  # the box's own flashing, red on one half and blue on the other
+        left, right = hex_rgb(p["color"]), hex_rgb(p["color2"])
+        return 3, [left] * (N // 2) + [right] * (N - N // 2), box_speed(p)

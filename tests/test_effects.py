@@ -38,6 +38,14 @@ class EffectsTest(unittest.TestCase):
                 self.assertIn(mode, mdr1.KNOWN_MODES, key)
                 self.assertTrue(0 <= speed <= 4)
 
+    def test_box_versions_use_known_modes(self):
+        for key, eff in effects.EFFECTS.items():
+            if eff.kind == "anim" and eff.box_version(eff.params) is not None:
+                mode, colors, speed = eff.box_version(eff.params)
+                self.assertIn(mode, mdr1.KNOWN_MODES, key)
+                self.assertEqual(len(colors), N, key)
+                self.assertTrue(0 <= speed <= 4, key)
+
     def test_controls_refer_to_params(self):
         for key, eff in effects.EFFECTS.items():
             for c in eff.all_controls():

@@ -174,6 +174,11 @@ class AnimatedEffect(Effect):
         """-> (N colors, seconds until the next frame is needed)"""
         raise NotImplementedError
 
+    def box_version(self, p):
+        """A similar effect the box can run by itself, as (box mode, N colors, box speed), used when the app
+        closes and to save in the box; None if there is none (then still() is used)."""
+        return None
+
     def still(self, p, used, last):
         """N colors the box keeps showing by itself once the app closes. `last` is the last frame shown
         (None if none yet); returning None falls back to the Static effect's colors."""

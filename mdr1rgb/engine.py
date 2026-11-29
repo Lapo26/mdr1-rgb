@@ -182,6 +182,10 @@ class Engine(threading.Thread):
         still image of the effect, the Static colors or off (setting "exit_light")."""
         eff, p = effects.EFFECTS[s["mode"]], s["effects"][s["mode"]]
         if eff.kind != "hw":
+            similar = eff.box_version(p) if s["exit_light"] == "frame" else None
+            if similar is not None:
+                box_mode, colors, speed = similar
+                return box_mode, self._frame(colors, p["brightness"]), speed
             still = eff.still(p, self.used, self.last_colors) if s["exit_light"] == "frame" else None
             if still is not None:
                 return mdr1.MODE_STATIC, self._frame(still, p["brightness"]), 2
@@ -208,10 +212,12 @@ class Engine(threading.Thread):
 
     @staticmethod
     def _frame(colors, brightness):
-        """N effect colors -> the controller's 7 slots (the dead first LED stays off)."""
+        """N effect colors -> the controller's 7 slots. The first slot's LED is dead, but some of the box's
+        effects use a single color and show nothing unless every slot has it: it gets a copy of the first color."""
         frame = [(0, 0, 0)] * mdr1.LED_COUNT
         for slot, c in zip(mdr1.WORKING_SLOTS, colors):
             frame[slot] = effects.scale(c, brightness / 100)
+        frame[0] = frame[mdr1.WORKING_SLOTS[0]]
         return frame
 
     def tick(self):

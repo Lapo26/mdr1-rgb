@@ -4,8 +4,8 @@ import importlib
 from .base import N, AnimatedEffect, Context, Effect, HardwareEffect, gradient_bar, hex_rgb, scale  # noqa: F401
 
 EFFECT_MODULES = ["off", "static", "breathing",
-                  "box_flash", "box_spectrum", "box_rainbow", "box_spectrum_breathing", "box_color_trail",
-                  "box_color_chase", "box_wave", "box_rainbow_pulse", "box_flicker",
+                  "box_flash", "box_spectrum", "box_rainbow", "box_spectrum_breathing", "box_trail", "box_color_trail",
+                  "box_chase", "box_color_chase", "box_wave", "box_rainbow_pulse", "box_flicker",
                   "rainbow", "kitt", "fire", "stars", "police",
                   "activity", "speedometer", "music", "canister"]
 # "De la caja": effects the box runs by itself (they keep going and can be saved in the box without the app)
