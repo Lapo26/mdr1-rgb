@@ -64,6 +64,7 @@ mdr1rgb/
   ui/               tema, dibujo suavizado, controles, bandeja y ventana
 tests/              pruebas (python -m unittest discover -s tests -t .)
 installer/          build.ps1 (PyInstaller + Inno Setup) y el script del instalador
+docs/releases/      notas de cada versión (las usa el action de GitHub al publicar)
 tools/dev/          utilidades de desarrollo (demo sin hardware, colores por consola)
 tools/research/     cómo se descifró el protocolo
 ```
@@ -88,6 +89,18 @@ Para armar el instalador (necesita `pip install pyinstaller` e [Inno Setup 6](ht
 ```powershell
 powershell -ExecutionPolicy Bypass -File installeruild.ps1   # deja build\installer\MDR1RGB-Setup-<versión>.exe
 ```
+
+### Publicar una versión
+
+El action de GitHub (`.github/workflows/build.yml`) corre las pruebas y arma el instalador en cada push. Para
+publicar: subir `VERSION` en `mdr1rgb/__init__.py`, escribir `docs/releases/vX.Y.Z.md` y empujar la etiqueta:
+
+```powershell
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+El action crea la release con esas notas, el instalador y su `SHA256SUMS.txt`.
 
 ## Licencia
 
