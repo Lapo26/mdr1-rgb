@@ -1,0 +1,1 @@
+pillow   # tools/make_icon.py and tools/dev/ui_demo.py screenshots

@@ -1,0 +1,70 @@
+# Protocolo de luz de la HIKSEMI MDR1
+
+Cómo controla la luz el software oficial (HIKSEMI RGB Software 1.0.0.4) y cómo lo reproduce MDR1 RGB.
+Se obtuvo observando al programa oficial con un depurador (`tools/research/`), sin modificarlo.
+
+## Hardware
+
+- Caja USB 3.x, `VID_2BDF&PID_0900`, se presenta como disco UAS (`HIKSEMI MDR1`). No expone ningún dispositivo HID.
+- Puente USB–NVMe JMicron. El controlador de luz es un chip **ENE** conectado por I²C al puente, en la dirección **0x67**.
+- 7 posiciones de color. En la unidad probada, **la primera no enciende** (tampoco con el programa oficial),
+  por eso la app solo usa y muestra las otras 6.
+
+## Transporte
+
+El programa oficial abre el disco (`\\?\scsi#disk&ven_hiksemi&prod_mdr1#…`) y envía comandos SCSI propios del
+fabricante con `IOCTL_SCSI_PASS_THROUGH_DIRECT` (CDB de 16 bytes):
+
+| CDB[0] | Uso | Campos |
+|---|---|---|
+| `E2` | lectura de registros del puente | `[4]` subcomando, `[8..11]` dirección (LE), `[12]` largo |
+| `E3` | escritura | `[4]` subcomando, `[5..6]` registro del puente, `[8]` dirección I²C, `[12]` largo |
+
+Subcomandos de escritura observados:
+
+| Subcomando | Datos | Significado |
+|---|---|---|
+| `41` + `09 04` / `0a 04` | `0d` | configuración del I²C del puente (preámbulo) |
+| `3F`, dir. `67` | `0d` | preámbulo |
+| `3D`, dir. `67` | mensaje ENE | escritura I²C al controlador de luz |
+
+Antes de escribir, el programa oficial siempre hace estas lecturas de estado (`E2`): `A6`/1 byte, `B5`/0x74,
+`A2 @0xB35000C8`/4, `A2 @0xB350005C`/4, `92 @0xB35000C4`/4, `92 @0xAC004000`/0x60.
+**Si se omiten después de que la caja estuvo inactiva, la caja rechaza las escrituras** y el comando queda
+colgado hasta el tiempo límite (Windows llega a reiniciar el dispositivo). La app las repite tras 60 s sin
+actividad y usa un tiempo límite de 3 s.
+
+## Mensajes ENE (dentro de `E3 3D`)
+
+| Bytes | Significado |
+|---|---|
+| `00 hi lo` | seleccionar el registro `0xhilo` |
+| `01 v` | escribir un byte en el registro seleccionado |
+| `03 n b1..bn` | escribir `n` bytes (máx. 8) desde el registro seleccionado |
+
+Registros usados:
+
+| Registro | Contenido |
+|---|---|
+| `0x8160`–`0x8174` | colores para los efectos de la caja: 7 × (R, **B**, G) |
+| `0x8100`–`0x8114` | colores en modo directo: 7 × (R, B, G), se muestran al instante |
+| `0x8020` | `[directo, modo, velocidad, dirección]`; modo 1 = estático, 2 = respiración; velocidad 0 (rápida)…4 |
+| `0x802F` | aplicar (escribir `1`) |
+| `0x80F2` | el programa oficial escribe un valor variable cada ~1,5 s; no es necesario para la luz |
+
+Ejemplo capturado (efecto 7 con 7 colores distintos):
+
+```
+00 81 60   03 08 82 02 00 ff 00 ff 00 00
+00 81 68   03 08 ff 00 ff ff 00 ff 00 ff
+00 81 70   03 05 ff 00 ff ff ff
+00 80 20   03 04 00 07 02 00
+00 80 2f   01 01
+```
+
+`tests/test_protocol.py` verifica que la app genera exactamente estos bytes.
+
+## Rendimiento medido
+
+Cada comando tarda ~1–2 ms; un cuadro completo en modo directo (6 comandos) permite ~69 cuadros/s.
+La app anima a 30 cuadros/s y solo envía un cuadro cuando cambia.
