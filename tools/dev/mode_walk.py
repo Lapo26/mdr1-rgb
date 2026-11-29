@@ -2,6 +2,7 @@
 
     python tools/dev/mode_walk.py RESULTS.json              which number is which effect
     python tools/dev/mode_walk.py RESULTS.json --colors     which effects use the colors we send (all green)
+    python tools/dev/mode_walk.py RESULTS.json --hidden     numbers 15..31: look for undocumented effects
 
 The box has effects of its own, identified by a number. The names below are the usual ones for this controller
 chip (ENE) on other devices; the walk confirms what this box really shows. Results are saved after each answer.
@@ -44,6 +45,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("results")
     ap.add_argument("--colors", action="store_true", help="send every LED green and ask if the effect uses it")
+    ap.add_argument("--hidden", action="store_true", help="try the numbers after the known effects")
     a = ap.parse_args()
     logging.basicConfig(filename=os.path.splitext(a.results)[0] + ".log", level=logging.INFO,
                         format="%(asctime)s %(message)s")
@@ -55,8 +57,15 @@ def main():
     box = mdr1.MDR1.open()
     box.prepare()
     logging.info("caja abierta: %s", box.path)
-    order = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13] if a.colors else list(range(len(MODES)))
-    colors = [(0, 255, 0)] * mdr1.LED_COUNT if a.colors else COLORS
+    if a.hidden:
+        order = list(range(len(MODES), 32))
+    elif a.colors:
+        order = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+    else:
+        order = list(range(len(MODES)))
+    colors = [(0, 255, 0)] * mdr1.LED_COUNT if (a.colors or a.hidden) else COLORS
+    info = lambda m: MODES[m] if m < len(MODES) else (  # noqa: E731
+        "Número %d (escondido)" % m, "No sabemos si hace algo: es lo que estamos averiguando.")
     state = {"i": 0, "speed": 2}
 
     try:
@@ -74,6 +83,11 @@ def main():
              "1. Mirá la luz de la caja. Le mandamos TODOS los LEDs en VERDE.\n"
              "2. Fijate si el efecto se ve verde o usa sus propios colores, y tocá un botón.\n"
              "3. Pasa sola al siguiente. Son %d. Al terminar, cerrá la ventana." % len(order)) if a.colors else (
+             "Cómo usar esta ventana:\n"
+             "1. Mirá la luz de la caja. Le mandamos TODOS los LEDs en VERDE.\n"
+             "2. Si hace algo (cualquier cosa: se mueve, parpadea, cambia de color...), tocá «Hace algo» y contá qué.\n"
+             "   Si se apaga o no cambia nada, tocá «No hace nada». Esperá unos segundos antes de responder.\n"
+             "3. Pasa sola al siguiente. Son %d. Al terminar, cerrá la ventana." % len(order)) if a.hidden else (
              "Cómo usar esta ventana:\n"
              "1. Mirá la luz de la caja.\n"
              "2. Compará con la descripción de abajo y tocá uno de los tres botones.\n"
@@ -108,8 +122,10 @@ def main():
     def show():
         m = order[state["i"]]
         counter.configure(text="Efecto %d de %d  ·  número interno %d" % (state["i"] + 1, len(order), m))
-        name.configure(text=MODES[m][0])
-        if a.colors:
+        name.configure(text=info(m)[0])
+        if a.hidden:
+            desc.configure(text=info(m)[1])
+        elif a.colors:
             wait = " Esperá unos 10 segundos: la otra vez no mostró nada." if m in (7, 9) else ""
             desc.configure(text="Normalmente: " + MODES[m][1] + "\n¿Se ve verde?" + wait)
         else:
@@ -134,7 +150,7 @@ def main():
 
     def record(result, note=""):
         m = order[state["i"]]
-        results[str(m)] = {"name": MODES[m][0], "result": result, "note": note, "speed": state["speed"]}
+        results[str(m)] = {"name": info(m)[0], "result": result, "note": note, "speed": state["speed"]}
         save()
         go(1)
 
@@ -155,7 +171,10 @@ def main():
         show()
 
     style = dict(fg=FG, activeforeground=FG, relief="flat", font=font(11), padx=14, pady=8, cursor="hand2")
-    if a.colors:
+    if a.hidden:
+        tk.Button(buttons, text="Hace algo", command=ask_other,
+                  **dict(style, bg="#1f6f45", activebackground=OK)).pack(side="left")
+    elif a.colors:
         tk.Button(buttons, text="✓ Se ve verde", command=lambda: record("verde"),
                   **dict(style, bg="#1f6f45", activebackground=OK)).pack(side="left")
         tk.Button(buttons, text="Usa otros colores", command=lambda: record("otros"),

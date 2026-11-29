@@ -21,6 +21,10 @@ velocímetro o reacción a la música.
 | | Onda de colores | | |
 | | Arcoíris pulsante | | |
 | | Parpadeo al azar | | |
+| | Carrusel | | |
+| | Desde los costados | | |
+| | Arcoíris alternativo | | |
+| | Cambios de color | | |
 
 Los básicos y los «de la caja» los ejecuta la propia caja: siguen funcionando sin la app y se guardan en ella.
 

@@ -86,6 +86,16 @@ Probados uno por uno en la caja (`tools/dev/mode_walk.py`):
 | 12 | arcoíris pulsante |
 | 13 | parpadeo al azar |
 | 14 | no mostró nada útil |
+| 15–17 | fijo (como estático) |
+| 18 | todos los LEDs cambian de color lentamente, a la vez |
+| 19 | carrusel: los LEDs se prenden y apagan en ronda (un solo color) |
+| 20 | otro arcoíris en movimiento |
+| 21 | color sólido que va cambiando |
+| 22 | el color avanza de los costados al centro (un solo color) |
+| 23 | un LED prendido y cambios de color en los demás |
+| 24–31 | dos LEDs fijos, naranja y azul: probablemente números que la caja no tiene |
+
+Del 15 en adelante no aparecen en ninguna documentación; se encontraron probando (`mode_walk.py --hidden`).
 
 Usan los colores enviados los modos 1, 2, 3, 7 y 9; el resto usa colores propios. Los modos 7 y 9 usan un solo
 color: con un color distinto por LED (y la primera posición, la del LED que no enciende, en negro) no muestran nada,
