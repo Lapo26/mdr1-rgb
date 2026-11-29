@@ -13,22 +13,31 @@ velocímetro o reacción a la música.
 | Apagado | Arcoíris | Lectura / Escritura (y nivel de llenado en reposo) |
 | Estático (un color o uno por LED) | KITT | Velocímetro |
 | Respiración | Fuego | Música (sonido de la PC) |
-| | Estrellas | Canister de gritos (automático, disco o micrófono) |
+| | Estrellas | Canister de gritos (medidor de decibeles del micrófono, disco o automático) |
 | | Patrullero | |
 
 Además: alerta de disco lleno con porcentaje configurable, tema oscuro/claro, icono en la bandeja del sistema,
 inicio con Windows y una sola instancia.
 
-## Uso
+## Instalación
 
-Requiere Windows 10/11 y Python 3.10+ (o el instalador, cuando esté disponible).
+Requiere Windows 10/11 de 64 bits. Descargá `MDR1RGB-Setup-<versión>.exe` desde
+[Releases](https://github.com/Lapo26/mdr1-rgb/releases) y ejecutalo. Como el instalador no está firmado, Windows
+SmartScreen puede avisar: «Más información» → «Ejecutar de todas formas».
+
+La app pide permisos de administrador porque Windows los exige para enviar comandos a un disco. Queda en la
+bandeja del sistema y arranca con Windows (se puede desactivar). Si el programa de HIKSEMI está abierto, la app
+lo cierra para que no se peleen por la luz (también se puede desactivar).
+
+Para desinstalar: Configuración → Aplicaciones → MDR1 RGB.
+
+### Desde el código
+
+Con Python 3.10+:
 
 ```powershell
 pythonw run.pyw
 ```
-
-Pide permisos de administrador: Windows los exige para enviar comandos a un disco. Si estás usando el programa
-de HIKSEMI, la app lo cierra para que no se peleen por la luz (se puede desactivar).
 
 ## Cómo funciona
 
@@ -54,6 +63,7 @@ mdr1rgb/
   effects/          un archivo por efecto + base.py
   ui/               tema, dibujo suavizado, controles, bandeja y ventana
 tests/              pruebas (python -m unittest discover -s tests -t .)
+installer/          build.ps1 (PyInstaller + Inno Setup) y el script del instalador
 tools/dev/          utilidades de desarrollo (demo sin hardware, colores por consola)
 tools/research/     cómo se descifró el protocolo
 ```
@@ -71,6 +81,12 @@ La ventana, la validación de la configuración y el motor lo toman automáticam
 ```powershell
 python -m unittest discover -s tests -t .
 python tools/dev/ui_demo.py --theme dark --effect kitt    # ventana con caja simulada
+```
+
+Para armar el instalador (necesita `pip install pyinstaller` e [Inno Setup 6](https://jrsoftware.org/isinfo.php)):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File installeruild.ps1   # deja build\installer\MDR1RGB-Setup-<versión>.exe
 ```
 
 ## Licencia
