@@ -50,6 +50,7 @@ Registros usados:
 | `0x8100`–`0x8114` | colores en modo directo: 7 × (R, B, G), se muestran al instante |
 | `0x8020` | `[directo, modo, velocidad, dirección]`; modo 1 = estático, 2 = respiración; velocidad 0 (rápida)…4 |
 | `0x802F` | aplicar (escribir `1`) |
+| `0x80A0` | guardar (escribir `0xAA`): el efecto de la caja que está corriendo queda en su memoria y se mantiene al desconectarla. El programa oficial no lo usa; `0x802F = 0xAA` no guarda |
 | `0x80F2` | el programa oficial escribe un valor variable cada ~1,5 s; no es necesario para la luz |
 
 Ejemplo capturado (efecto 7 con 7 colores distintos):
@@ -63,6 +64,12 @@ Ejemplo capturado (efecto 7 con 7 colores distintos):
 ```
 
 `tests/test_protocol.py` verifica que la app genera exactamente estos bytes.
+
+## Memoria de la caja
+
+Sin guardar, al quedarse sin energía la caja vuelve a su efecto de fábrica (un ciclo de colores). Solo se pueden
+guardar los efectos que ejecuta la propia caja (estático, respiración, ...); las animaciones las genera la app cuadro
+por cuadro. La app guarda la luz «sin app» (ver Ajustes generales) solo cuando cambia, porque es memoria no volátil.
 
 ## Rendimiento medido
 

@@ -32,6 +32,7 @@ GENERAL = {
     "alert_enabled": (False, lambda v: isinstance(v, bool)),
     "alert_pct": (90, _int_in(50, 99)),
     "alert_color": ("#ff0000", lambda v: isinstance(v, str) and bool(HEX_COLOR.match(v))),
+    "save_light": (True, lambda v: isinstance(v, bool)),   # keep the exit light in the box's own memory
     "exit_light": ("frame", lambda v: v in ("frame", "static", "off")),   # what the box shows once the app closes
 }
 

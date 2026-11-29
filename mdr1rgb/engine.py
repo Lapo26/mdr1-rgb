@@ -39,12 +39,14 @@ class Engine(threading.Thread):
         self.used_t = self.last_cmd = self.last_official_check = 0.0
         self.last_counts = None
         self.last_t = time.monotonic()
+        self.saved_look = None     # hardware look stored in the box's memory by this run (None = unknown)
         self._reset_output_state()
 
     def _reset_output_state(self):
         self.hw_sig = None       # settings last sent as a hardware effect
         self.direct = False      # box in direct (animation) mode
         self.last_frame = None
+        self.hw_look = None      # (mode, frame, speed) the box is running by itself, if any
         self.last_colors = None  # last frame an animated effect rendered (before brightness)
 
     def snapshot(self):
@@ -63,6 +65,11 @@ class Engine(threading.Thread):
         self.last_cmd = time.monotonic()
         self.connected = True
         log.info("conectado a %s (unidades %s)", self.box.path, ",".join(self.letters) or "-")
+        s = self.snapshot()
+        if s["save_light"] and effects.EFFECTS[s["mode"]].kind != "hw":
+            # store what the box should show without the app now, in case Windows never gets to close us
+            self.used, self.used_t = disk.used_fraction(self.letters), time.monotonic()
+            self._send_look(self._exit_look(s), save=True)
 
     def disconnect(self):
         for obj in (self.box, self.counters):
@@ -162,36 +169,42 @@ class Engine(threading.Thread):
         self.disconnect()
 
     def _hand_back_light(self):
-        """On exit, leave the box running one of its own effects, so no animation stays frozen:
-        hardware effects keep going; animated ones are replaced by the Static colors, or the light goes off."""
+        """On exit, leave the box running one of its own effects (and store it), so no animation stays frozen."""
         if not self.box:
             return
-        s = self.snapshot()
-        eff, p = effects.EFFECTS[s["mode"]], s["effects"][s["mode"]]
-        if eff.kind != "hw":
-            still = eff.still(p, self.used, self.last_colors) if s["exit_light"] == "frame" else None
-            if still is not None:   # a still image of the effect, in the box's own static mode
-                try:
-                    self.send(self.box.hw_effect, mdr1.MODE_STATIC, self._frame(still, p["brightness"]))
-                except OSError:
-                    pass
-                return
-            if s["exit_light"] == "off":
-                eff, p = effects.EFFECTS["off"], s["effects"]["off"]
-            else:
-                eff, p = effects.EFFECTS["static"], s["effects"]["static"]
-        elif not self.direct and self.hw_sig == (s["mode"], tuple(sorted(p.items()))):
-            return  # already showing it (unless the disk-full alert was blinking)
         try:
-            self._send_hw(eff, p)
+            self._send_look(self._exit_look(self.snapshot()), save=True)
         except OSError:
             pass
 
-    def _send_hw(self, eff, p):
+    def _exit_look(self, s):
+        """What the box should run by itself without the app: hardware effects as they are; animated ones as a
+        still image of the effect, the Static colors or off (setting "exit_light")."""
+        eff, p = effects.EFFECTS[s["mode"]], s["effects"][s["mode"]]
+        if eff.kind != "hw":
+            still = eff.still(p, self.used, self.last_colors) if s["exit_light"] == "frame" else None
+            if still is not None:
+                return mdr1.MODE_STATIC, self._frame(still, p["brightness"]), 2
+            key = "off" if s["exit_light"] == "off" else "static"
+            eff, p = effects.EFFECTS[key], s["effects"][key]
+        return self._hw_look(eff, p)
+
+    def _hw_look(self, eff, p):
         box_mode, colors, speed = eff.hw(p)
         if not isinstance(colors, list):
             colors = [colors] * effects.N
-        self.send(self.box.hw_effect, box_mode, self._frame(colors, p["brightness"]), speed)
+        return box_mode, self._frame(colors, p["brightness"]), speed
+
+    def _send_look(self, look, save=False):
+        """Make the box run `look` by itself; with save (and the setting on), also store it in its memory,
+        only if it differs from what this run already stored (it is non-volatile memory: spare it)."""
+        if self.direct or look != self.hw_look:
+            self.send(self.box.hw_effect, *look)
+            self.hw_look, self.direct, self.last_frame = look, False, None
+        if save and look != self.saved_look and self.snapshot()["save_light"]:
+            self.send(self.box.save)
+            self.saved_look = look
+            log.info("luz guardada en la caja")
 
     @staticmethod
     def _frame(colors, brightness):
@@ -244,8 +257,8 @@ class Engine(threading.Thread):
         if eff.kind == "hw":
             sig = (mode, tuple(sorted(p.items())))
             if sig != self.hw_sig:
-                self._send_hw(eff, p)
-                self.hw_sig, self.direct, self.last_frame = sig, False, None
+                self._send_look(self._hw_look(eff, p), save=True)
+                self.hw_sig = sig
             self.status = eff.name
             # the box runs it by itself: just watch for setting changes (faster while a meter is shown)
             return 1 / 30 if monitor else 0.25

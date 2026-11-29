@@ -299,6 +299,10 @@ class MainWindow:
                                ("off", "Apagada")], s["exit_light"],
                     lambda v: self.update(exit_light=v), width=PANEL_W).pack(anchor="w")
 
+        w.Toggle(panel, t, "Guardar la luz en la caja", s["save_light"], lambda v: self.update(save_light=v),
+                 sub="La recuerda aunque la desconectes o la uses en otra PC sin la app", width=PANEL_W).pack(
+            anchor="w", pady=(px(8), 0))
+
         w.Divider(panel, t).pack(fill="x", pady=px(10))
         w.label(panel, t, "Tema", size=10).pack(anchor="w", pady=(0, px(4)))
         w.Segmented(panel, t, [("system", "Sistema"), ("dark", "Oscuro"), ("light", "Claro")], s["theme"],

@@ -22,6 +22,7 @@ VENDOR, PRODUCT = "HIKSEMI", "MDR1"
 MODE_STATIC, MODE_BREATHING = 1, 2
 REG_DIRECT = 0x8020           # [direct flag, mode, speed, direction]
 REG_APPLY = 0x802F
+REG_SAVE, SAVE_VALUE = 0x80A0, 0xAA   # store the current hardware effect: it survives unplugging the box
 REG_COLORS_DIRECT = 0x8100    # 7 x (R, B, G) shown immediately in direct mode
 REG_COLORS_EFFECT = 0x8160    # 7 x (R, B, G) used by the controller's own effects
 
@@ -78,6 +79,10 @@ def ene_block_commands(reg, data):
 
 def apply_commands():
     return [ene_command([0x00, REG_APPLY >> 8, REG_APPLY & 0xFF]), ene_command([0x01, 0x01])]
+
+
+def save_commands():
+    return [ene_command([0x00, REG_SAVE >> 8, REG_SAVE & 0xFF]), ene_command([0x01, SAVE_VALUE])]
 
 
 def rbg_bytes(colors):
@@ -233,3 +238,8 @@ class MDR1:
 
     def frame(self, colors):
         self._run(ene_block_commands(REG_COLORS_DIRECT, rbg_bytes(colors)))
+
+    def save(self):
+        """Store the hardware effect now running in the controller's memory (kept without power).
+        It writes non-volatile memory: call it only when the stored effect really changes."""
+        self._run(save_commands())

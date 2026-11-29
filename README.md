@@ -16,6 +16,9 @@ velocímetro o reacción a la música.
 | | Estrellas | Canister de gritos (medidor de decibeles del micrófono, disco o automático) |
 | | Patrullero | |
 
+Al cerrar la app, la caja se queda con una imagen fija del efecto (en Lectura / Escritura, el nivel de llenado) y la
+guarda en su memoria, así la recuerda aunque la desconectes.
+
 Además: alerta de disco lleno con porcentaje configurable, tema oscuro/claro, icono en la bandeja del sistema,
 inicio con Windows y una sola instancia.
 
