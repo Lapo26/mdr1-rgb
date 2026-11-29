@@ -39,6 +39,9 @@ class Activity(AnimatedEffect):
             out = [mix_max(o, scale(c, k)) for o, c, k in zip(out, cols, ks)]
         return out, 1 / 30
 
+    def still(self, p, used, last):  # without the app: the fill level, as when idle
+        return bar(used, gradient_bar(p["level_color"], p["level_color2"]), from_end=True)
+
     def simulate(self, ctx, t):  # preview: 3 s reading, 3 s writing, 3 s idle
         cycle = t % 9
         ctx.read_rate = 50e6 if cycle < 3 else 0

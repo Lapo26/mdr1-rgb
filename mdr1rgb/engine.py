@@ -45,6 +45,7 @@ class Engine(threading.Thread):
         self.hw_sig = None       # settings last sent as a hardware effect
         self.direct = False      # box in direct (animation) mode
         self.last_frame = None
+        self.last_colors = None  # last frame an animated effect rendered (before brightness)
 
     def snapshot(self):
         with self.lock:
@@ -168,6 +169,13 @@ class Engine(threading.Thread):
         s = self.snapshot()
         eff, p = effects.EFFECTS[s["mode"]], s["effects"][s["mode"]]
         if eff.kind != "hw":
+            still = eff.still(p, self.used, self.last_colors) if s["exit_light"] == "frame" else None
+            if still is not None:   # a still image of the effect, in the box's own static mode
+                try:
+                    self.send(self.box.hw_effect, mdr1.MODE_STATIC, self._frame(still, p["brightness"]))
+                except OSError:
+                    pass
+                return
             if s["exit_light"] == "off":
                 eff, p = effects.EFFECTS["off"], s["effects"]["off"]
             else:
@@ -243,6 +251,7 @@ class Engine(threading.Thread):
             return 1 / 30 if monitor else 0.25
 
         colors, period = eff.render(ctx, p)
+        self.last_colors = colors
         self._show_frame(colors, p["brightness"])
         self.status = self._describe(eff, ctx)
         return min(period, 1 / 30) if monitor else period

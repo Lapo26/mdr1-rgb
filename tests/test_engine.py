@@ -35,8 +35,24 @@ def engine_with(mode, **general):
 
 
 class HandBackTest(unittest.TestCase):
-    def test_animated_effect_leaves_static_colors(self):
+    def test_activity_leaves_the_fill_level(self):
+        e = engine_with("activity")
+        e.used = 0.5
+        e._hand_back_light()
+        (kind, mode, colors), = e.box.calls
+        self.assertEqual((kind, mode), ("hw", mdr1.MODE_STATIC))
+        lit = [c != (0, 0, 0) for c in colors[1:]]
+        self.assertEqual(lit, [False] * 3 + [True] * 3)   # half full, growing from the last LED
+
+    def test_animated_effect_keeps_its_last_frame(self):
         e = engine_with("kitt")
+        e.last_colors = [(10 * i, 0, 0) for i in range(effects.N)]
+        e._hand_back_light()
+        (_, _, colors), = e.box.calls
+        self.assertEqual(colors[1:], e.last_colors)
+
+    def test_animated_effect_leaves_static_colors(self):
+        e = engine_with("kitt", exit_light="static")
         e.direct = True
         e._hand_back_light()
         (kind, mode, colors), = e.box.calls

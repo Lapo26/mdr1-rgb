@@ -292,9 +292,11 @@ class MainWindow:
 
         w.Divider(panel, t).pack(fill="x", pady=px(10))
         w.label(panel, t, "Luz al cerrar la app o apagar Windows", size=10).pack(anchor="w")
-        w.label(panel, t, "Estático y Respiración los sigue mostrando la caja; los efectos animados necesitan la app",
-                size=8, color="muted").pack(anchor="w", pady=(0, px(4)))
-        w.Segmented(panel, t, [("static", "Colores de Estático"), ("off", "Apagada")], s["exit_light"],
+        w.label(panel, t, "Imagen fija: la caja se queda con lo último que mostraba el efecto (en Lectura / Escritura, "
+                "el nivel de llenado). Estático y Respiración siguen funcionando solos.", size=8, color="muted",
+                wraplength=px(PANEL_W), justify="left").pack(anchor="w", pady=(0, px(4)))
+        w.Segmented(panel, t, [("frame", "Imagen fija del efecto"), ("static", "Colores de Estático"),
+                               ("off", "Apagada")], s["exit_light"],
                     lambda v: self.update(exit_light=v), width=PANEL_W).pack(anchor="w")
 
         w.Divider(panel, t).pack(fill="x", pady=px(10))

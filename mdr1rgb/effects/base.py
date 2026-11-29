@@ -166,6 +166,11 @@ class AnimatedEffect(Effect):
         """-> (N colors, seconds until the next frame is needed)"""
         raise NotImplementedError
 
+    def still(self, p, used, last):
+        """N colors the box keeps showing by itself once the app closes. `last` is the last frame shown
+        (None if none yet); returning None falls back to the Static effect's colors."""
+        return last
+
     def simulate(self, ctx, t):
         """Fill ctx with made-up inputs for the preview (disk activity, audio, ...)."""
 
