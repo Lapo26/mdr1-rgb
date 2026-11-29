@@ -2,6 +2,7 @@
 import unittest
 
 from mdr1rgb import config, effects
+from mdr1rgb.device import mdr1
 from mdr1rgb.effects import N, Context
 
 
@@ -34,7 +35,7 @@ class EffectsTest(unittest.TestCase):
                     self.assertTrue(0 < period <= 1, key)
             else:
                 mode, colors, speed = eff.hw(p)
-                self.assertIn(mode, (1, 2))
+                self.assertIn(mode, mdr1.KNOWN_MODES, key)
                 self.assertTrue(0 <= speed <= 4)
 
     def test_controls_refer_to_params(self):

@@ -65,6 +65,28 @@ Ejemplo capturado (efecto 7 con 7 colores distintos):
 
 `tests/test_protocol.py` verifica que la app genera exactamente estos bytes.
 
+## Efectos propios de la caja (modo en `0x8021`)
+
+Probados uno por uno en la caja (`tools/dev/mode_walk.py`):
+
+| Modo | Efecto |
+|---|---|
+| 0 | apagado |
+| 1 | estático |
+| 2 | respiración |
+| 3 | destello |
+| 4 | ciclo de colores (todos juntos) |
+| 5 | arcoíris en movimiento |
+| 6 | ciclo de colores con respiración |
+| 8 | estela de colores |
+| 10 | persecución de colores |
+| 11 | onda de colores |
+| 12 | arcoíris pulsante |
+| 13 | parpadeo al azar |
+| 7, 9, 14 | no mostraron nada útil |
+
+Velocidad en `0x8022`: 0 (rápida) … 4 (lenta).
+
 ## Memoria de la caja
 
 Sin guardar, al quedarse sin energía la caja vuelve a su efecto de fábrica (un ciclo de colores). Solo se pueden

@@ -91,6 +91,14 @@ def pulse(t, period):
     return (1 - math.cos(2 * math.pi * t / period)) / 2
 
 
+def box_speed(p):
+    """App speed 1 (slow) .. 10 (fast) -> the box's own speed 0 (fastest) .. 4 (slowest)."""
+    return max(0, min(4, round((10 - p["speed"]) * 4 / 9)))
+
+
+RAINBOW6 = [(255, 0, 0), (255, 140, 0), (255, 255, 0), (0, 255, 0), (0, 120, 255), (180, 0, 255)]
+
+
 # --------------------------------------------------------------------------- controls (settings panel)
 # ("color", param, label)
 # ("gradient", param, label, description, reverse)     uses param and param + "2"

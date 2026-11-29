@@ -199,6 +199,9 @@ class MainWindow:
         self.view["preview"] = w.LightBar(panel, t, n=effects.N, width=PANEL_W, height=110)
         self.view["preview"].pack(anchor="w")
         self.view["preview_key"] = key
+        if eff.category == "De la caja":
+            w.label(panel, t, "Lo ejecuta la propia caja: sigue funcionando sin la app y se guarda en ella. "
+                    "La vista previa es aproximada.", size=8, color="muted").pack(anchor="w", pady=(px(6), 0))
         controls = tk.Frame(panel, bg=t["card"])
         controls.pack(fill="x", pady=(px(10), 0))
         specs = eff.controls_for(p)

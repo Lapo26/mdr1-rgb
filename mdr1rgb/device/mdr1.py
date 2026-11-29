@@ -20,6 +20,8 @@ ENE_ADDR = 0x67
 VENDOR, PRODUCT = "HIKSEMI", "MDR1"
 
 MODE_STATIC, MODE_BREATHING = 1, 2
+# The box's own effects confirmed on the device (0 off; 7, 9 and 14 showed nothing useful). See docs/PROTOCOL.md.
+KNOWN_MODES = {1, 2, 3, 4, 5, 6, 8, 10, 11, 12, 13}
 REG_DIRECT = 0x8020           # [direct flag, mode, speed, direction]
 REG_APPLY = 0x802F
 REG_SAVE, SAVE_VALUE = 0x80A0, 0xAA   # store the current hardware effect: it survives unplugging the box

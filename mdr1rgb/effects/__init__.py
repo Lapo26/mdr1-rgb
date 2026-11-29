@@ -3,9 +3,13 @@ import importlib
 
 from .base import N, AnimatedEffect, Context, Effect, HardwareEffect, gradient_bar, hex_rgb, scale  # noqa: F401
 
-EFFECT_MODULES = ["off", "static", "breathing", "rainbow", "kitt", "fire", "stars", "police",
+EFFECT_MODULES = ["off", "static", "breathing",
+                  "box_flash", "box_spectrum", "box_rainbow", "box_spectrum_breathing", "box_color_trail",
+                  "box_color_chase", "box_wave", "box_rainbow_pulse", "box_flicker",
+                  "rainbow", "kitt", "fire", "stars", "police",
                   "activity", "speedometer", "music", "canister"]
-CATEGORIES = ["Básicos", "Animados", "Reactivos"]
+# "De la caja": effects the box runs by itself (they keep going and can be saved in the box without the app)
+CATEGORIES = ["Básicos", "De la caja", "Animados", "Reactivos"]
 
 
 def _load():

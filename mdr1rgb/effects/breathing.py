@@ -1,4 +1,4 @@
-from .base import BRIGHTNESS, N, SPEED, HardwareEffect, hex_rgb, pulse, scale
+from .base import BRIGHTNESS, N, SPEED, HardwareEffect, box_speed, hex_rgb, pulse, scale
 
 
 class Breathing(HardwareEffect):
@@ -8,7 +8,7 @@ class Breathing(HardwareEffect):
     controls = [("color", "color", "Color"), BRIGHTNESS, SPEED]
 
     def hw(self, p):
-        return 2, hex_rgb(p["color"]), max(0, min(4, round((10 - p["speed"]) * 4 / 9)))
+        return 2, hex_rgb(p["color"]), box_speed(p)
 
     def preview(self, t, p, used):
         period = 1.5 + (10 - p["speed"]) * 0.5  # approximation of the box's own timing

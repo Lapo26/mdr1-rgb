@@ -8,13 +8,19 @@ velocímetro o reacción a la música.
 
 ## Efectos
 
-| Básicos | Animados | Reactivos |
-|---|---|---|
-| Apagado | Arcoíris | Lectura / Escritura (y nivel de llenado en reposo) |
-| Estático (un color o uno por LED) | KITT | Velocímetro |
-| Respiración | Fuego | Música (sonido de la PC) |
-| | Estrellas | Canister de gritos (medidor de decibeles del micrófono, disco o automático) |
-| | Patrullero | |
+| Básicos | De la caja | Animados | Reactivos |
+|---|---|---|---|
+| Apagado | Destello | Arcoíris | Lectura / Escritura (y nivel de llenado en reposo) |
+| Estático (un color o uno por LED) | Ciclo de colores | KITT | Velocímetro |
+| Respiración | Arcoíris de la caja | Fuego | Música (sonido de la PC) |
+| | Ciclo que respira | Estrellas | Canister de gritos (medidor de decibeles del micrófono, disco o automático) |
+| | Estela de colores | Patrullero | |
+| | Persecución de colores | | |
+| | Onda de colores | | |
+| | Arcoíris pulsante | | |
+| | Parpadeo al azar | | |
+
+Los básicos y los «de la caja» los ejecuta la propia caja: siguen funcionando sin la app y se guardan en ella.
 
 Al cerrar la app, la caja se queda con una imagen fija del efecto (en Lectura / Escritura, el nivel de llenado) y la
 guarda en su memoria, así la recuerda aunque la desconectes.
